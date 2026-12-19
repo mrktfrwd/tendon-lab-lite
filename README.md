@@ -6,7 +6,7 @@ Built with TypeScript, Three.js and WebGL2. Everything is at real scale: 1 unit 
 
 ![Two robotic hands peel an egg: crack, crown, half shells, base, bare egg](docs/img/egg_peel.jpg)
 
-**[Try it in your browser](https://mrktfrwd.github.io/tendon-lab-lite/)** (about 30 MB, best on a computer).
+**[Try it in your browser](https://mrktfrwd.github.io/tendon-lab-lite/)** (about 12 MB, best on a computer).
 
 **Here for the egg peeler?** Read [How the egg peel works](docs/EGG_PEELING.md): what is simulated, what is authored, and the force solver behind it.
 
