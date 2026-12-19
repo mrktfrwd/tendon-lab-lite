@@ -1,0 +1,43 @@
+{
+  "scale": "1 u = 1 cm",
+  "pedestalMount": [
+    -11.6,
+    11.4,
+    0.0
+  ],
+  "pedestalRightMount": [
+    21.6,
+    11.4,
+    0.0
+  ],
+  "eggCradlePos": [
+    5.0,
+    0.0,
+    0.6
+  ],
+  "eggCenter": [
+    5.0,
+    4.58,
+    0.6
+  ],
+  "eggApexY": 7.57,
+  "eggRadius": 2.16,
+  "lampBulbPos": [
+    14.5,
+    17.8,
+    -47.0
+  ],
+  "skylightPos": [
+    23.0,
+    24.5,
+    -50.8
+  ],
+  "heroM6Bounds": [
+    -21.0,
+    21.0,
+    -11.0,
+    13.5
+  ],
+  "meshes": 117,
+  "polys": 73330
+}

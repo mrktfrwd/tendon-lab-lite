@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0c0f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23d99b52' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <title>TENDON LAB — 48-DOF Bimanual Dexterous Tendon Hand &amp; Tactile Studio</title>
+  <link rel="stylesheet" href="/src/ui/hud.css" />
+  <link rel="stylesheet" href="/src/ui/lab.css" />
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud">
+    <!-- top: identity + navigation (left), tools (right) -->
+    <div class="ui-top">
+      <div class="ui-bar dimmable brand-bar">
+        <a class="ui-brand" href="./index.html" aria-label="Tendon Lab" title="48-DOF Bimanual Tendon Hands · 240 Hz Peel &amp; Contact · 1 u = 1 cm"><span class="mark"></span><span>TENDON <span class="sub-brand">LAB</span></span></a>
+      </div>
+      <div class="ui-bar dimmable tools-bar" id="toolsBar">
+        <div class="ui-grp" id="modes" aria-label="Overlays"></div>
+        <span class="ui-sep"></span>
+        <div class="ui-grp" aria-label="Capture">
+          <button type="button" class="ui-btn" id="btnCopyCam" data-icon="copy" data-tip="Copy camera (pos / target / fov)"></button>
+          <button type="button" class="ui-btn" id="btnSavePng" data-icon="image-down" data-tip="Save PNG of this frame"></button>
+        </div>
+        <span class="ui-sep"></span>
+        <div class="ui-grp" aria-label="Interface">
+          <button type="button" class="ui-btn" id="btnSettings" data-icon="sliders-horizontal" data-tip="Settings" data-key="`"></button>
+          <button type="button" class="ui-btn" id="btnHelp" data-icon="circle-help" data-tip="Help &amp; shortcuts" data-key="?"></button>
+          <button type="button" class="ui-btn" id="btnHide" data-icon="eye-off" data-tip="Hide interface" data-key="H"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- settings (was the OPTICS drawer): everything rarely touched lives here -->
+    <aside class="ui-panel dimmable keep" id="opticsDrawer" aria-label="Settings">
+      <div class="ui-panel-head"><span>Settings</span><button type="button" class="ui-btn sm" id="btnCloseSettings" data-icon="x" data-icon-size="15" data-tip="Close" data-key="`"></button></div>
+      <section class="ui-sec" data-sec="render">
+        <button type="button" class="ui-sec-h">Render</button>
+        <div class="ui-sec-b">
+          <div id="shadeSeg"></div>
+          <label class="ui-slider"><span>Exposure</span><input id="slExp" type="range" min="0.5" max="2.4" step="0.02" /><output id="oExp"></output></label>
+          <label class="ui-slider"><span>Bokeh</span><input id="slDof" type="range" min="0" max="1.2" step="0.02" /><output id="oDof"></output></label>
+          <label class="ui-slider"><span>Focus cm</span><input id="slFoc" type="range" min="8" max="65" step="0.5" /><output id="oFoc"></output></label>
+          <label class="ui-slider"><span>Softbox</span><input id="slKey" type="range" min="0" max="14" step="0.2" /><output id="oKey"></output></label>
+          <label class="ui-slider"><span>Rim</span><input id="slRim" type="range" min="0" max="10" step="0.2" /><output id="oRim"></output></label>
+        </div>
+      </section>
+      <section class="ui-sec" data-sec="peel">
+        <button type="button" class="ui-sec-h">Peel &amp; grip</button>
+        <div class="ui-sec-b">
+          <label class="ui-slider"><span>Pinch N</span><input id="slSq" type="range" min="0.8" max="24" step="0.2" /><output id="oSq"></output></label>
+          <label class="ui-slider"><span>Egg pH</span><input id="slPh" type="range" min="7.6" max="9.2" step="0.1" /><output id="oPh"></output></label>
+          <div class="ui-row"><span>Nail finish <kbd>N</kbd></span></div>
+          <div id="nailSeg"></div>
+          <div class="ui-row"><span>Over-torque test, 21 N <kbd>F</kbd></span><button type="button" class="ui-switch" id="swCrack" role="switch" aria-checked="false" aria-label="Over-torque test (21 N)"></button></div>
+        </div>
+      </section>
+      <section class="ui-sec" data-sec="overlays" data-collapsed="1">
+        <button type="button" class="ui-sec-h">Overlays &amp; sound</button>
+        <div class="ui-sec-b">
+          <div class="ui-row"><span>Optical-tactile vision <kbd>V</kbd></span><button type="button" class="ui-switch" id="swTactile" role="switch" aria-checked="false" aria-label="Optical-tactile vision"></button></div>
+          <div class="ui-row"><span>Friction cones &amp; gizmos <kbd>G</kbd></span><button type="button" class="ui-switch" id="swGizmos" role="switch" aria-checked="false" aria-label="Friction cones and gizmos"></button></div>
+          <div class="ui-row"><span>Audio <kbd>M</kbd></span><button type="button" class="ui-switch" id="swAudio" role="switch" aria-checked="false" aria-label="Audio"></button></div>
+        </div>
+      </section>
+      <section class="ui-sec" data-sec="interface" data-collapsed="1">
+        <button type="button" class="ui-sec-h">Interface</button>
+        <div class="ui-sec-b">
+          <div class="ui-row"><span>Dim controls when idle</span><button type="button" class="ui-switch" id="swDim" role="switch" aria-checked="true" aria-label="Dim controls when idle"></button></div>
+          <div class="ui-row"><span>Live readout</span><button type="button" class="ui-switch" id="swReadout" role="switch" aria-checked="true" aria-label="Show live readout"></button></div>
+          <div class="ui-actions"><button type="button" class="ui-btn has-txt" id="btnResetUi" data-icon="rotate-ccw" data-icon-size="15" data-tip="Forget saved panel and layout choices"><span class="ui-txt">Reset interface</span></button></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- bottom: live readout (left), transport + scenes (centre) -->
+    <div class="ui-bottom">
+      <div class="ui-bar dimmable readout" id="readout">
+        <div class="readout-main">
+          <span class="ro-cam" id="camInfo">85mm f/2.8 · A1</span>
+          <div class="stat-grid" id="telemetry">
+            <span>GRIP <b id="sGrip">0.0 N</b></span>
+            <span>TENSION <b id="sTens">0.9 N</b></span>
+            <span>CLOSURE <b id="sClos">--</b></span>
+            <span class="more">PEAK <b id="sKpa">0 kPa</b></span>
+            <span class="more">FRAME <b id="sMs">--</b></span>
+            <span class="more">STAGE <b id="sStage">M4 HYPER</b></span>
+          </div>
+        </div>
+        <button type="button" class="ui-btn sm" id="btnReadoutMore" data-icon="chevron-up" data-icon-size="15" data-tip="More readouts"></button>
+      </div>
+      <div class="ui-bar dimmable dock" id="dock">
+        <div class="ui-grp" id="transport" aria-label="Simulation"></div>
+        <span class="ui-sep"></span>
+        <div class="ui-grp" id="presets" aria-label="Scenes"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

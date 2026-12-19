@@ -1,0 +1,40 @@
+/* Lab page layout (shared look lives in hud.css). */
+html, body { width: 100%; height: 100%; overflow: hidden; margin: 0; background: var(--bg); color: var(--ink); font: 12px/1.4 var(--mono); -webkit-font-smoothing: antialiased; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+#c:active { cursor: grabbing; }
+a { color: inherit; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); display: flex; flex-direction: column; justify-content: space-between; }
+.ui-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.ui-bottom { display: flex; align-items: flex-end; justify-content: center; gap: 10px; position: relative; flex-wrap: wrap; }
+.ui-bottom .readout { position: absolute; left: 0; bottom: 0; }
+#opticsDrawer { position: fixed; top: calc(max(12px, env(safe-area-inset-top)) + 52px); right: max(12px, env(safe-area-inset-right)); }
+
+.dock { flex-wrap: wrap; justify-content: center; }
+#presets { gap: 1px; }
+#presets .ui-btn { font-family: var(--mono); font-weight: 600; letter-spacing: 0.03em; min-width: 30px; padding: 0 6px; }
+#presets .ui-sep.mini { margin: 8px 3px; }
+#presets .peel-chip { }
+.scene-name { color: var(--muted); font-size: 11px; padding: 0 8px 0 4px; min-width: 96px; }
+.rate-btn { font-family: var(--mono); min-width: 36px; }
+
+.readout { gap: 6px; padding: 4px 4px 4px 10px; max-width: min(430px, 32vw); }
+.readout-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ro-cam { font-size: 10.5px; color: var(--faint); letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-grid { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; color: var(--muted); }
+.stat-grid b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat-grid .more { display: none; }
+.readout.expanded .stat-grid .more { display: inline; }
+.readout.expanded { max-width: min(430px, 40vw); }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .accent { color: var(--accent-ink); }
+body.no-readout .readout { display: none; }
+
+@media (max-width: 1180px) {
+  .ui-bottom { flex-direction: column-reverse; align-items: stretch; }
+  .ui-bottom .readout { position: static; max-width: none; align-self: flex-start; }
+  .ui-bottom .dock { align-self: center; }
+}
+@media (max-width: 720px) {
+  .scene-name { display: none; }
+  .ui-top { flex-direction: column; }
+}

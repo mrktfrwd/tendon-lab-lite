@@ -1,0 +1,38 @@
+{
+  "name": "tendon-lab-lite",
+  "version": "0.1.0",
+  "description": "A 24-DOF cable-tendon robotic hand in the browser: egg pinch, ball catch, handwriting, assembly and a two-handed egg peel (Three.js, WebGL2)",
+  "license": "MIT",
+  "author": "Joe Asare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "verify": "node tools/verify.mjs",
+    "test:mechanics": "node tools/test_peel_mechanics.mjs",
+    "audit:takes": "node tools/lab_takes_audit.mjs",
+    "audit:assembly": "node tools/assembly_audit.mjs",
+    "audit:cycle": "node tools/peel_cycle_audit.mjs"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "three": "0.181.2",
+    "three-mesh-bvh": "^0.9.18"
+  },
+  "devDependencies": {
+    "@types/three": "^0.181.0",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^25.16.0",
+    "typescript": "5.9",
+    "vite": "^7.3.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrktfrwd/tendon-lab-lite.git"
+  }
+}
