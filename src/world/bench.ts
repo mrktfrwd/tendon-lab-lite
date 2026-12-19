@@ -4,6 +4,7 @@
  * `WorkshopScopeBezel`, `WorkshopScopeKnob*`, `WorkshopShelf`, `WorkshopCabinetL`) + `three-mesh-bvh` colliders
  * + live oscilloscope telemetry hook!
  */
+import { createBackdrop } from './backdrop';
 import { Group, Mesh, PointLight, type Material } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshBVH } from 'three-mesh-bvh';
@@ -40,12 +41,6 @@ export interface MetrologyBench {
     granite: Mesh | null;
   };
   lampLight: PointLight;
-  /**
-   * The six large amber orbs on the rear shelf only exist to become lens bokeh (WorkshopAmberLED_3..8). Shown only
-   * while the depth-of-field pass is on; with a sharp lens they would read as glowing balls. The three small
-   * oscilloscope panel LEDs (_0.._2) are real lights and always stay.
-   */
-  setLensOrbs(dofAmt: number): void;
   setShade(mode: 'pbr' | 'clay' | 'ao' | 'wire'): void;
   setScenarioProps(preset: string): void;
   update(t: number, tensionNorm?: number, pressureNorm?: number): void;
@@ -79,7 +74,6 @@ export async function loadMetrologyBench(anisotropy = 8): Promise<MetrologyBench
   m1StandIn.name = 'M1StandInHand';
 
   const originals = new Map<Mesh, Material>();
-  const lensOrbs: Mesh[] = [];
   let egg: Mesh | null = null;
   let cradle: Mesh | null = null;
   let brassSphere: Mesh | null = null;
@@ -131,7 +125,6 @@ export async function loadMetrologyBench(anisotropy = 8): Promise<MetrologyBench
     else if (n === 'WorkshopLampBulb') { mat = materials.lampBulb; cast = false; recv = false; }
     else if (n.startsWith('WorkshopAmberLED')) {
       mat = materials.amberLed; cast = false; recv = false;
-      if (Number(n.replace(/\D+/g, '')) >= 3) lensOrbs.push(m);
     }
     else if (n === 'WorkshopScopeScreen') { mat = materials.scopeScreen; cast = false; recv = false; }
 
@@ -152,6 +145,10 @@ export async function loadMetrologyBench(anisotropy = 8): Promise<MetrologyBench
     else if (m.name.startsWith('M1StandIn')) m1StandIn.add(m);
   }
   group.add(gltf.scene, penGroup, m1StandIn);
+  // The room behind: the old box-modelled wall, shelves and cabinets give way to the backdrop.
+  for (const m of meshes) if (m.name.startsWith('Workshop')) m.visible = false;
+  const backdrop = createBackdrop(materials.scopeScreen, materials.clay, materials.wire);
+  group.add(backdrop.group);
 
   if (brassSphere) brassSphere.position.set(2.5, 1.85, 2.2);
   penGroup.position.set(1.5, 8.8, 0.8);
@@ -197,6 +194,7 @@ export async function loadMetrologyBench(anisotropy = 8): Promise<MetrologyBench
     props: { egg, cradle, brassSphere, penGroup, spurGear, m1StandIn, granite },
     lampLight,
     setShade(mode) {
+      backdrop.setShade(mode);
       originals.forEach((orig, mesh) => {
         if (mode === 'pbr' || mode === 'ao') mesh.material = orig;
         else if (mode === 'clay') mesh.material = materials.clay;
@@ -204,10 +202,6 @@ export async function loadMetrologyBench(anisotropy = 8): Promise<MetrologyBench
       });
     },
     setScenarioProps,
-    setLensOrbs(dofAmt: number) {
-      const on = dofAmt > 0.1;
-      for (const o of lensOrbs) o.visible = on;
-    },
     update(t: number, tensionNorm = 0.35, pressureNorm = 0.25) {
       materials.scopeScreen.uniforms.uTime.value = t;
       materials.scopeScreen.uniforms.uTension.value = tensionNorm;

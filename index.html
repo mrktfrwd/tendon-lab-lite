@@ -46,14 +46,14 @@
           <label class="ui-slider"><span>Rim</span><input id="slRim" type="range" min="0" max="10" step="0.2" /><output id="oRim"></output></label>
         </div>
       </section>
-      <section class="ui-sec" data-sec="peel">
+      <section class="ui-sec" data-sec="peel" id="secScene">
         <button type="button" class="ui-sec-h">Peel &amp; grip</button>
         <div class="ui-sec-b">
-          <label class="ui-slider"><span>Pinch N</span><input id="slSq" type="range" min="0.8" max="24" step="0.2" /><output id="oSq"></output></label>
-          <label class="ui-slider"><span>Egg pH</span><input id="slPh" type="range" min="7.6" max="9.2" step="0.1" /><output id="oPh"></output></label>
-          <div class="ui-row"><span>Nail finish <kbd>N</kbd></span></div>
-          <div id="nailSeg"></div>
-          <div class="ui-row"><span>Over-torque test, 21 N <kbd>F</kbd></span><button type="button" class="ui-switch" id="swCrack" role="switch" aria-checked="false" aria-label="Over-torque test (21 N)"></button></div>
+          <label class="ui-slider" data-for="pinch"><span>Pinch N</span><input id="slSq" type="range" min="0.8" max="24" step="0.2" /><output id="oSq"></output></label>
+          <div class="ui-row" data-for="pinch"><span>Over-torque test, 21 N <kbd>F</kbd></span><button type="button" class="ui-switch" id="swCrack" role="switch" aria-checked="false" aria-label="Over-torque test (21 N)"></button></div>
+          <label class="ui-slider" data-for="peel"><span>Egg pH</span><input id="slPh" type="range" min="7.6" max="9.2" step="0.1" /><output id="oPh"></output></label>
+          <div class="ui-row" data-for="peel"><span>Nail finish <kbd>N</kbd></span></div>
+          <div id="nailSeg" data-for="peel"></div>
         </div>
       </section>
       <section class="ui-sec" data-sec="overlays" data-collapsed="1">
@@ -91,9 +91,20 @@
         <button type="button" class="ui-btn sm" id="btnReadoutMore" data-icon="chevron-up" data-icon-size="15" data-tip="More readouts"></button>
       </div>
       <div class="ui-bar dimmable dock" id="dock">
-        <div class="ui-grp" id="transport" aria-label="Simulation"></div>
-        <span class="ui-sep"></span>
-        <div class="ui-grp" id="presets" aria-label="Scenes"></div>
+        <div class="tl-row" id="timeline" aria-label="Timeline">
+          <span class="tl-phase" id="tlPhase"></span>
+          <div class="tl-track" id="tlTrack" role="slider" aria-label="Scene time" tabindex="0">
+            <div class="tl-fill" id="tlFill"></div>
+            <div class="tl-marks" id="tlMarks"></div>
+            <div class="tl-head" id="tlHead"></div>
+          </div>
+          <span class="tl-time" id="tlTime">0.0 / 0.0 s</span>
+        </div>
+        <div class="dock-row">
+          <div class="ui-grp" id="transport" aria-label="Simulation"></div>
+          <span class="ui-sep"></span>
+          <div class="ui-grp" id="presets" aria-label="Scenes"></div>
+        </div>
       </div>
     </div>
   </div>

@@ -59,7 +59,7 @@
 .ui-btn.primary { color: var(--ink); background: rgba(255, 255, 255, 0.07); border-color: var(--hair-strong); font-weight: 600; letter-spacing: 0.04em; }
 .ui-btn.primary:hover { border-color: var(--accent); color: var(--accent-ink); }
 .ui-btn.sm { min-width: 26px; height: 26px; padding: 0 5px; }
-.ui-btn[hidden] { display: none; }
+#hud [hidden] { display: none; }
 
 /* ---- segmented */
 .ui-seg { display: inline-flex; gap: 1px; padding: 2px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--hair); }

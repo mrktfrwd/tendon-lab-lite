@@ -36,7 +36,7 @@ Then open http://localhost:5390.
 | `7` `8` `9` `0` | **P1–P4** The egg peel, joined at the start, the crown, the half shells and the final lift |
 | `Q` `W` `E` | **G1** gear train, **S1** thumbscrew, **N1** threading a needle |
 
-`Space` pauses, `[` and `]` step one frame, `V` shows fingertip pressure, `G` shows contact forces and friction cones, and `?` lists every control. Drag to orbit, scroll to zoom.
+Drag the timeline to scrub any scene. `Space` pauses, `[` and `]` step one frame, `V` shows fingertip pressure, `G` shows contact forces and friction cones, and `?` lists every control. Drag to orbit, scroll to zoom.
 
 ## What is simulated
 
@@ -59,7 +59,7 @@ Then open http://localhost:5390.
 | `src/sim/finger_ik.ts`, `collision.ts` | Finger solving and clipping checks |
 | `src/assembly/` | Gear train, thumbscrew and needle |
 | `src/core/render.ts` | Renderer: ambient occlusion, bloom, depth of field, film grade |
-| `tools/blender/` | Blender 4.2 scripts that generated the models and textures, included for reference |
+| `tools/blender/` | Blender 4.2 scripts that generated the models and their textures, included for reference |
 
 ## Tests
 
@@ -80,4 +80,4 @@ This is the working lab and the parts around it. Experiments still in progress, 
 
 ## License
 
-[MIT](LICENSE). Icons are from [Lucide](https://lucide.dev), under their [own license](src/ui/LUCIDE_LICENSE.txt).
+[MIT](LICENSE). The workshop wall, drawers and walnut behind the bench are cut from an AI-generated image made for this project. Icons are from [Lucide](https://lucide.dev), under their [own license](src/ui/LUCIDE_LICENSE.txt).

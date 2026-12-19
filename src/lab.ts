@@ -20,6 +20,7 @@ import { TendonPhysics } from './sim/physics';
 import { ManipulationController, segSegDist, type ScenarioId } from './sim/tasks';
 import { loopTime, phaseAt, TAKES } from './sim/takes';
 import { peelTake } from './sim/peel_take';
+import { shadeGroup, type ShadeMode } from './world/shade';
 import { ASSEMBLY_PRESETS, createAssembly, type AssemblyPresetKey } from './assembly';
 import { eggOvoidRadiusAtY } from './sim/collision';
 import { readRig } from './sim/played_motion';
@@ -35,7 +36,6 @@ const ASSEMBLY_KEYS = Object.keys(ASSEMBLY_PRESETS) as AssemblyPresetKey[];
 /** Keyboard keys of the assembly scenes, in dock order. */
 const ASSEMBLY_HOTKEYS = ['q', 'w', 'e', 't', 'y'];
 const isAssembly = (k: PresetKey): k is AssemblyPresetKey => k in ASSEMBLY_PRESETS;
-export type ShadeMode = 'pbr' | 'clay' | 'ao' | 'wire';
 
 const isPeelPreset = (k: PresetKey): k is PeelPresetKey => k === 'P1' || k === 'P2' || k === 'P3' || k === 'P4';
 
@@ -310,6 +310,7 @@ export async function startLab() {
     hand.setShade(mode);
     peelerHand.setShade(mode);
     peelEgg.setShade(mode);
+    for (const g of [writingPad.group, ...Object.values(assembly.scenes).map((x) => x.group)]) shadeGroup(g, mode, bench.materials.clay, bench.materials.wire);
     refreshHud();
   };
 
@@ -329,7 +330,6 @@ export async function startLab() {
     bench.update(simTime, tNorm, pNorm);
     dust.update(simTime);
     const t0 = performance.now();
-    bench.setLensOrbs(renderer.post.uDofAmt.value as number);
     // The peel take cuts through black at its loop seam.
     const exposure = renderer.post.uExposure.value as number;
     renderer.post.uExposure.value = exposure * (isPeelPreset(activePreset) ? peelCtrl.takeFrame?.fade ?? 1 : assembly.frame?.fade ?? 1);
@@ -364,6 +364,40 @@ export async function startLab() {
   const camInfo = document.getElementById('camInfo');
   const readoutEl = document.getElementById('readout');
   const btnReadoutMore = document.getElementById('btnReadoutMore');
+  const secScene = document.getElementById('secScene');
+  const tlPhase = document.getElementById('tlPhase');
+  const tlTrack = document.getElementById('tlTrack');
+  const tlFill = document.getElementById('tlFill');
+  const tlMarks = document.getElementById('tlMarks');
+  const tlHead = document.getElementById('tlHead');
+  const tlTime = document.getElementById('tlTime');
+  let tlMarksKey = '';
+  const activeTimeline = () => {
+    if (isAssembly(activePreset) && assembly.active) return { key: activePreset, length: assembly.active.length, events: assembly.active.events };
+    if (isPeelPreset(activePreset)) { const pt = peelTake(bench.meta.eggCenter); return { key: 'peel', length: pt.length, events: pt.events }; }
+    const tk = TAKES[tasks.takeId];
+    return { key: tasks.takeId, length: tk.length, events: tk.events };
+  };
+  if (tlTrack) {
+    const scrub = (clientX: number) => {
+      const r = tlTrack.getBoundingClientRect();
+      const u = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width)));
+      const { length } = activeTimeline();
+      simTime = u * Math.max(0.01, length - 1e-3);
+      evalSim(1 / 60);
+      renderOnce();
+      refreshHud();
+    };
+    tlTrack.addEventListener('pointerdown', (e) => {
+      tlTrack.setPointerCapture(e.pointerId);
+      scrub(e.clientX);
+      const onMove = (ev: PointerEvent) => scrub(ev.clientX);
+      const onUp = () => { tlTrack.removeEventListener('pointermove', onMove); tlTrack.removeEventListener('pointerup', onUp); tlTrack.removeEventListener('pointercancel', onUp); };
+      tlTrack.addEventListener('pointermove', onMove);
+      tlTrack.addEventListener('pointerup', onUp);
+      tlTrack.addEventListener('pointercancel', onUp);
+    });
+  }
 
   const presetBtns = new Map<PresetKey, HTMLButtonElement>();
   const rateBtns = new Map<number, HTMLButtonElement>();
@@ -564,6 +598,13 @@ export async function startLab() {
 
     const tel = physics.telemetry;
     const isPeel = isPeelPreset(activePreset);
+    const isPinch = activePreset === 'C1';
+    if (secScene) {
+      secScene.hidden = !isPeel && !isPinch;
+      secScene.querySelectorAll<HTMLElement>('[data-for]').forEach((el) => {
+        el.hidden = el.dataset.for !== (isPeel ? 'peel' : 'pinch');
+      });
+    }
     const sStage = document.getElementById('sStage');
     if (sMs) sMs.textContent = `${lastMs.toFixed(2)} ms`;
     if (isPeel) {
@@ -597,10 +638,29 @@ export async function startLab() {
       }
       if (sStage) sStage.textContent = PRESETS[activePreset].label;
     }
-    // The phase of the playing take (Reach, Squeeze, Lift...) so the story is legible while it plays.
+    // The phase of the playing take (Reach, Squeeze, Lift...) and its scrubbable timeline bar.
     const label = isAssembly(activePreset) ? assembly.frame?.phase : isPeelPreset(activePreset) ? peelCtrl.takeFrame?.phase : phaseAt(tasks.takeId, loopTime(tasks.takeId, simTime));
     const phase = label ? ` · ${label.toUpperCase()}` : '';
     if (camInfo) camInfo.textContent = `${activePreset} ${PRESETS[activePreset].label}${phase} · ${PRESETS[activePreset].lens} · ${simRate}× · ${shade.toUpperCase()}`;
+    const tl = activeTimeline();
+    const curT = ((simTime % tl.length) + tl.length) % tl.length;
+    const pct = `${((curT / Math.max(0.01, tl.length)) * 100).toFixed(2)}%`;
+    if (tlPhase) tlPhase.textContent = label || PRESETS[activePreset].label;
+    if (tlFill) tlFill.style.width = pct;
+    if (tlHead) tlHead.style.left = pct;
+    if (tlTime) tlTime.textContent = `${curT.toFixed(1)} / ${tl.length.toFixed(0)} s`;
+    if (tlMarks && tlMarksKey !== tl.key) {
+      tlMarksKey = tl.key;
+      tlMarks.innerHTML = '';
+      for (const ev of tl.events) {
+        if (ev.t <= 0 || ev.t >= tl.length) continue;
+        const m = document.createElement('span');
+        m.className = 'tl-mark';
+        m.style.left = `${((ev.t / tl.length) * 100).toFixed(2)}%`;
+        m.title = `${ev.t.toFixed(1)} s · ${ev.label}`;
+        tlMarks.appendChild(m);
+      }
+    }
   }
 
   window.addEventListener('keydown', (e) => {

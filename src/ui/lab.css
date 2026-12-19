@@ -10,7 +10,17 @@ a { color: inherit; }
 .ui-bottom .readout { position: absolute; left: 0; bottom: 0; }
 #opticsDrawer { position: fixed; top: calc(max(12px, env(safe-area-inset-top)) + 52px); right: max(12px, env(safe-area-inset-right)); }
 
-.dock { flex-wrap: wrap; justify-content: center; }
+.dock { flex-direction: column; align-items: stretch; gap: 3px; padding: 4px 6px 3px; }
+.dock-row { display: flex; align-items: center; justify-content: center; gap: 2px; flex-wrap: wrap; }
+.tl-row { display: flex; align-items: center; gap: 8px; padding: 1px 4px 2px; border-bottom: 1px solid var(--hair); }
+.tl-phase { font-size: 10.5px; color: var(--accent-ink); letter-spacing: 0.03em; min-width: 112px; max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-track { position: relative; flex: 1; min-width: 120px; height: 14px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.tl-track::before { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: var(--hair-strong); border-radius: 1px; }
+.tl-fill { position: absolute; left: 0; height: 2px; background: var(--accent); border-radius: 1px; pointer-events: none; }
+.tl-marks { position: absolute; inset: 0; pointer-events: none; }
+.tl-mark { position: absolute; top: 4px; width: 1px; height: 6px; background: rgba(235, 231, 222, 0.32); transform: translateX(-0.5px); }
+.tl-head { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-ink); transform: translateX(-50%); pointer-events: none; }
+.tl-time { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 78px; text-align: right; }
 #presets { gap: 1px; }
 #presets .ui-btn { font-family: var(--mono); font-weight: 600; letter-spacing: 0.03em; min-width: 30px; padding: 0 6px; }
 #presets .ui-sep.mini { margin: 8px 3px; }
@@ -37,4 +47,10 @@ body.no-readout .readout { display: none; }
 @media (max-width: 720px) {
   .scene-name { display: none; }
   .ui-top { flex-direction: column; }
+  .ui-bottom .dock { max-width: 100%; }
+  .dock .ui-grp { flex-wrap: wrap; justify-content: center; }
+  .dock-row > .ui-sep { display: none; }
+  .tl-phase { min-width: 84px; max-width: 110px; }
+  .tl-track { min-width: 60px; }
+  .ui-bottom .readout { max-width: 100%; }
 }
