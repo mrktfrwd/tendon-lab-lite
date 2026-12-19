@@ -14,6 +14,7 @@
  *   Kendall peel force in the telemetry is evaluated for the pose on screen; it is a readout and does not drive the
  *   shell. The force-driven law itself is in peel_mechanics.ts. See docs/EGG_PEELING.md.
  */
+import { countBytes } from '../ui/boot';
 import {
   BatchedMesh, BufferAttribute, BufferGeometry, Color, DoubleSide, Euler, Group, Matrix4,
   Mesh, MeshPhysicalMaterial, MeshStandardMaterial, NoColorSpace, Quaternion, RepeatWrapping,
@@ -923,7 +924,7 @@ export async function loadPeelableEgg(eggDiff: Texture, eggNor: Texture, anisotr
   const texLoader = new TextureLoader();
   const [meta, gltf, memNor] = await Promise.all([
     fetch(new URL('models/egg_peel_meta.json', document.baseURI).href).then((r) => r.json() as Promise<PeelableEggMeta>),
-    new GLTFLoader().loadAsync(new URL('models/peelable_egg.glb', document.baseURI).href),
+    new GLTFLoader().loadAsync(new URL('models/peelable_egg.glb', document.baseURI).href, countBytes('egg')),
     texLoader.loadAsync(new URL('tex/membrane_fibers_nor.webp', document.baseURI).href),
   ]);
 

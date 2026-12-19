@@ -9,7 +9,7 @@ const PUB = process.env.PUB;
 const noop = () => {};
 const ctx2d = new Proxy({}, { get: (t, k) => (k === 'getImageData' || k === 'createImageData') ? ((w=1,h=1)=>({ data: new Uint8ClampedArray(4*w*h), width:w, height:h })) : (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') ? (() => ({ addColorStop: noop })) : (k === 'measureText' ? () => ({ width: 10 }) : (typeof k === 'string' ? noop : undefined)), set: () => true });
 const mkEl = () => ({ getContext: () => ctx2d, width: 1, height: 1, style: {}, addEventListener: noop, removeEventListener: noop, setAttribute: noop, toDataURL: () => '' , set src(v){ setTimeout(()=>this.onload&&this.onload(),0); } });
-globalThis.document = { baseURI: pathToFileURL(PUB + '/').href, createElement: mkEl, createElementNS: (_, __) => mkEl(), body: { classList: { add: noop, toggle: noop } } };
+globalThis.document = { baseURI: pathToFileURL(PUB + '/').href, createElement: mkEl, getElementById: () => null, createElementNS: (_, __) => mkEl(), body: { classList: { add: noop, toggle: noop } } };
 globalThis.window = globalThis;
 globalThis.self = globalThis;
 const realFetch = globalThis.fetch;

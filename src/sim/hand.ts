@@ -6,6 +6,7 @@
  *     8 sapphire-lined wrist fairleads, UNDER the curved monocoque dorsal carapace windows (zero carbon clipping!),
  *     and with analytical 3-point tangent wrapping over every satin-brass knuckle pulley!
  */
+import { countBytes } from '../ui/boot';
 import { Group, Mesh, Object3D, Quaternion, Vector2, Vector3, type Material } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createHandMaterials, loadHandTextures, type HandMaterials, type HandTextures } from './hand_mat';
@@ -356,7 +357,7 @@ export async function loadMK4Hand(anisotropy = 8, side: HandSide = 'right', shar
   const [tex, meta, gltf] = await Promise.all([
     sharedTex ? Promise.resolve(sharedTex) : loadHandTextures(anisotropy),
     fetch(new URL(metaFile, document.baseURI).href).then((r) => r.json() as Promise<HandMeta>),
-    new GLTFLoader().loadAsync(new URL(glbFile, document.baseURI).href),
+    new GLTFLoader().loadAsync(new URL(glbFile, document.baseURI).href, countBytes(glbFile)),
   ]);
 
   const materials = createHandMaterials(tex);

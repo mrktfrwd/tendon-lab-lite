@@ -3,6 +3,11 @@ html, body { width: 100%; height: 100%; overflow: hidden; margin: 0; background:
 #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 #c:active { cursor: grabbing; }
 a { color: inherit; }
+#boot { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: var(--bg); text-align: center; letter-spacing: 0.12em; }
+#boot b { color: var(--accent-ink); }
+#boot > i { width: min(220px, 60vw); height: 2px; background: var(--hair-strong); }
+#bootBar { display: block; width: 0; height: 100%; background: var(--accent); transition: width 0.2s; }
+#boot small { color: var(--muted); font-size: 11px; letter-spacing: 0; }
 
 #hud { position: fixed; inset: 0; pointer-events: none; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); display: flex; flex-direction: column; justify-content: space-between; }
 .ui-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }

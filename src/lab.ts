@@ -145,6 +145,11 @@ export interface LookOverrides {
   tactile?: number;
 }
 
+/** Scenes are composed for a wide screen. On one narrower than this, the lens opens up so the same width still fits. */
+const FIT_ASPECT = 1.25;
+const fitFov = (fov: number, aspect: number) =>
+  aspect >= FIT_ASPECT ? fov : (Math.atan(Math.tan((fov * Math.PI) / 360) * (FIT_ASPECT / aspect)) * 360) / Math.PI;
+
 export async function startLab() {
   const qs = new URLSearchParams(location.search);
   const testMode = qs.has('test');
@@ -152,7 +157,7 @@ export async function startLab() {
   if (cleanMode) document.body.classList.add('clean');
 
   const canvas = document.getElementById('c') as HTMLCanvasElement;
-  const quality = resolveQuality(location.search, 'high');
+  const quality = resolveQuality(location.search, matchMedia('(pointer: coarse)').matches ? 'medium' : 'high');
 
   const renderer = new Renderer(canvas, testMode);
   renderer.msaa = quality.msaa;
@@ -285,7 +290,7 @@ export async function startLab() {
     peelEgg.resetAudioHistory();
     evalSim(1 / 60);
 
-    cam.fov = p.fov;
+    cam.fov = fitFov(p.fov, cam.aspect);
     cam.up.set(...(p.up ?? [0, 1, 0]));
     cam.position.set(...p.pos);
     controls.target.set(...p.target);
@@ -318,6 +323,7 @@ export async function startLab() {
     const w = window.innerWidth || 1920;
     const h = window.innerHeight || 1080;
     cam.aspect = w / h;
+    cam.fov = fitFov(PRESETS[activePreset].fov, cam.aspect);
     cam.updateProjectionMatrix();
     renderer.resize(w, h);
   };

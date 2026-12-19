@@ -4,6 +4,7 @@
  * `WorkshopScopeBezel`, `WorkshopScopeKnob*`, `WorkshopShelf`, `WorkshopCabinetL`) + `three-mesh-bvh` colliders
  * + live oscilloscope telemetry hook!
  */
+import { countBytes } from '../ui/boot';
 import { createBackdrop } from './backdrop';
 import { Group, Mesh, PointLight, type Material } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -61,7 +62,7 @@ export async function loadMetrologyBench(anisotropy = 8): Promise<MetrologyBench
   const [tex, meta, gltf] = await Promise.all([
     loadBenchTextures(anisotropy),
     fetch(new URL('models/bench_meta.json', document.baseURI).href).then((r) => r.json() as Promise<BenchMeta>),
-    new GLTFLoader().loadAsync(new URL('models/bench_props.glb', document.baseURI).href),
+    new GLTFLoader().loadAsync(new URL('models/bench_props.glb', document.baseURI).href, countBytes('bench')),
   ]);
 
   const materials = createBenchMaterials(tex);
